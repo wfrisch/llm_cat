@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import sys
+
+
+def underline(text, char='='):
+    line = char * len(text)
+    return f"{text}\n{line}"
+
+
+config_path = Path(".llm_files")
+if not config_path.exists():
+    print(".llm_files not found", file=sys.stderr)
+    sys.exit(1)
+
+source_paths = []
+
+for line in open(config_path):
+    for path in Path(".").glob(line.rstrip()):
+        # only accept paths below the config's directory
+        a = path.resolve()
+        b = config_path.resolve().parent
+        assert b in a.parents
+        source_paths.append(path)
+
+for path in source_paths:
+    print(underline(path.name, '-'))
+    print("```")
+    print(open(path).read().rstrip())
+    print("```\n")
